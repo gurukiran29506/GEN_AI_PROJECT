@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Stunning premium AI Plant Disease Detector with instant validation set test gallery and history.">
+    <title>BioShield - AI Plant Disease Diagnostic Hub</title>
+    <!-- Bootstrap 5 for grid structure -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body>
+
+    <header class="text-center">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-center mb-2">
+                <i class="fa-solid fa-leaf text-success fs-2 me-2"></i>
+                <h1 class="m-0 text-success">BioShield</h1>
+            </div>
+            <p class="text-muted fs-5">AI-Powered Plant Health Diagnostics</p>
+        </div>
+    </header>
+
+    <main class="container py-4">
+        <div class="row g-4">
+            <!-- Main Control Panel (Left Side) -->
+            <div class="col-lg-8">
+                <!-- Diagnostic Card -->
+                <div class="glass-card p-4 mb-4">
+                    <h3 class="card-title h4 mb-3 text-success d-flex align-items-center">
+                        <i class="fa-solid fa-magnifying-glass-chart me-2"></i> Run Leaf Diagnostic
+                    </h3>
+                    <p class="text-muted small mb-4">Drag and drop a leaf image, upload a custom file, or click any
+                        image from the Validation Gallery below to run an instant analysis.</p>
+
+                    <!-- Drag and Drop Dropzone -->
+                    <div id="drop-zone" class="drop-zone mb-4">
+                        <i class="fa-solid fa-cloud-arrow-up drop-zone-icon"></i>
+                        <h5 class="mb-1 text-dark">Drag & Drop Leaf Image</h5>
+                        <p class="text-muted small">or click to browse local files</p>
+                        <input type="file" id="file-input" accept="image/*">
+                    </div>
+
+                    <!-- Loader (Hidden by default) -->
+                    <div id="loader" class="spinner-container d-none">
+                        <div class="spinner"></div>
+                        <h6 class="text-success font-weight-bold">Analyzing Plant DNA...</h6>
+                        <p class="text-muted small">Running deep CNN model inference</p>
+                    </div>
+
+                    <!-- Diagnostic Results Card (Hidden by default) -->
+                    <div id="result-card" class="d-none mt-4 p-4 rounded-3 bg-white border border-light shadow-sm">
+                        <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+                            <div>
+                                <h4 class="mb-1 text-success d-flex align-items-center">
+                                    <i class="fa-solid fa-square-poll-vertical me-2"></i> Diagnostic Result
+                                </h4>
+                                <p class="text-muted small m-0">CNN inference completed. GenAI advice grounded in prediction context.</p>
+                            </div>
+                            <span id="health-badge" class="badge px-3 py-2 fs-6"></span>
+                        </div>
+
+                        <div class="row align-items-start">
+                            <div class="col-md-5 mb-3 mb-md-0 text-center">
+                                <div class="preview-image border rounded p-1 bg-light">
+                                    <img id="result-img" src="" class="img-fluid rounded" alt="Analyzed Leaf">
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="mb-3">
+                                    <label class="text-muted small d-block mb-1">DETECTION TARGET</label>
+                                    <h4 id="result-label" class="text-dark font-weight-bold m-0"></h4>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="text-muted small m-0">INFERENCE CONFIDENCE</label>
+                                        <strong id="result-confidence-text" class="text-success"></strong>
+                                    </div>
+                                    <div class="progress-bar-container">
+                                        <div id="result-confidence-bar" class="progress-bar-fill" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-warning py-2 px-3 small mb-0">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                                    <span id="disclaimer-text">Decision-support tool only. Confirm predictions and AI-generated advice with an agricultural expert when necessary.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4 g-3">
+                            <div class="col-md-4">
+                                <div class="info-panel h-100">
+                                    <h6 class="info-panel-title"><i class="fa-solid fa-notes-medical me-1"></i> Symptoms</h6>
+                                    <ul id="symptoms-list" class="info-list"></ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="info-panel h-100">
+                                    <h6 class="info-panel-title"><i class="fa-solid fa-microscope me-1"></i> Possible Causes</h6>
+                                    <ul id="causes-list" class="info-list"></ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="info-panel h-100">
+                                    <h6 class="info-panel-title"><i class="fa-solid fa-hand-holding-medical me-1"></i> Management</h6>
+                                    <ul id="management-list" class="info-list"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-3 rounded-3 bg-light border">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="mb-0 text-success"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> GenAI Management Guidance</h6>
+                                <span id="advice-source-badge" class="badge bg-secondary-subtle text-secondary border small"></span>
+                            </div>
+                            <div id="genai-advice" class="small text-muted" style="white-space: pre-wrap;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Validation Gallery (Crucial requirement!) -->
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h3 class="card-title h4 m-0 text-success d-flex align-items-center">
+                            <i class="fa-solid fa-images me-2"></i> Validation Set Test Gallery
+                        </h3>
+                        <button id="refresh-gallery" class="btn btn-sm btn-outline-success border-0 rounded-circle"
+                            title="Load random samples">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                    <p class="text-muted small m-0">These are real files dynamically pulled from the <code>val/</code>
+                        set. Click on any leaf below to instantly test the model's accuracy on that category.</p>
+
+                    <div id="gallery-loader" class="text-center py-4">
+                        <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+                        <span class="text-muted small ms-2">Fetching sample validation leaves...</span>
+                    </div>
+
+                    <div id="gallery" class="gallery-grid"></div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="col-lg-4">
+                <div class="glass-card p-4 mb-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="card-title h5 m-0 text-success d-flex align-items-center">
+                            <i class="fa-solid fa-clock-rotate-left me-2"></i> Diagnostic History
+                        </h3>
+                        <button id="clear-history" class="btn btn-sm btn-light text-danger border-0 small" title="Clear all history">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <div id="history-list" class="overflow-auto" style="max-height: 260px;">
+                        <div id="history-empty" class="text-center py-4 text-muted">
+                            <i class="fa-solid fa-folder-open fs-2 mb-2 text-success" style="opacity: 0.3;"></i>
+                            <p class="small m-0">No diagnostics run in this session yet.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h3 class="card-title h5 m-0 text-success d-flex align-items-center">
+                            <i class="fa-solid fa-robot me-2"></i> GenAI Chatbot
+                        </h3>
+                        <span id="llm-status-badge" class="badge bg-secondary-subtle text-secondary border small">Checking...</span>
+                    </div>
+                    <p class="text-muted small mb-3">Ask follow-up questions about the detected disease. Responses are grounded in CNN prediction and disease knowledge.</p>
+                    <div id="chat-messages" class="chat-messages mb-3">
+                        <div class="chat-msg chat-assistant">
+                            <div class="chat-bubble">Run a leaf diagnosis first, then ask me about symptoms, causes, management, or prevention.</div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input id="chat-input" type="text" class="form-control" placeholder="Ask about this disease..." maxlength="500">
+                        <button id="chat-send" class="btn btn-success" type="button"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                    <div class="text-muted small mt-2">
+                        <i class="fa-solid fa-shield-halved me-1"></i>Decision-support only. Confirm with an agricultural expert.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p class="mb-0">&copy; 2026 BioShield AI. Empowering agriculture through state-of-the-art computer vision.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Interactive script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropZone = document.getElementById('drop-zone');
+            const fileInput = document.getElementById('file-input');
+            const loader = document.getElementById('loader');
+            const resultCard = document.getElementById('result-card');
+            const resultImg = document.getElementById('result-img');
+            const resultLabel = document.getElementById('result-label');
+            const resultConfidenceText = document.getElementById('result-confidence-text');
+            const resultConfidenceBar = document.getElementById('result-confidence-bar');
+            const healthBadge = document.getElementById('health-badge');
+            const gallery = document.getElementById('gallery');
+            const galleryLoader = document.getElementById('gallery-loader');
+            const refreshGalleryBtn = document.getElementById('refresh-gallery');
+            const historyList = document.getElementById('history-list');
+            const historyEmpty = document.getElementById('history-empty');
+            const clearHistoryBtn = document.getElementById('clear-history');
+            const symptomsList = document.getElementById('symptoms-list');
+            const causesList = document.getElementById('causes-list');
+            const managementList = document.getElementById('management-list');
+            const genaiAdvice = document.getElementById('genai-advice');
+            const adviceSourceBadge = document.getElementById('advice-source-badge');
+            const disclaimerText = document.getElementById('disclaimer-text');
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const chatSend = document.getElementById('chat-send');
+            const llmStatusBadge = document.getElementById('llm-status-badge');
+
+            let currentContext = null;
+            let chatHistory = [];
+
+            const setLoading = (on) => loader.classList.toggle('d-none', !on);
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function renderList(el, items) {
+                const arr = Array.isArray(items) && items.length ? items : ['Information not available.'];
+                el.innerHTML = arr.map(item => `<li>${escapeHtml(item)}</li>`).join('');
+            }
+
+            function setAdviceSource(source, status) {
+                const provider = status?.provider || 'fallback';
+                const configured = status?.configured;
+                const label = source === 'llm'
+                    ? `LLM: ${provider}`
+                    : (configured ? `Fallback (${provider})` : 'Knowledge Base Fallback');
+                adviceSourceBadge.textContent = label;
+                adviceSourceBadge.className = 'badge border small ' + (source === 'llm' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary');
+            }
+
+            async function refreshLlmStatus() {
+                try {
+                    const res = await fetch('/api/llm_status');
+                    const status = await res.json();
+                    const text = status.configured ? `LLM: ${status.provider}` : 'Fallback Mode';
+                    llmStatusBadge.textContent = text;
+                    llmStatusBadge.className = 'badge border small ' + (status.configured ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary');
+                } catch {
+                    llmStatusBadge.textContent = 'Status unavailable';
+                }
+            }
+
+            async function apiFetch(url, options) {
+                setLoading(true);
+                resultCard.classList.add('d-none');
+                try {
+                    const res = await fetch(url, options);
+                    const data = await res.json();
+                    if (data.error) throw new Error(data.error);
+                    return data;
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                    return null;
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            function displayResult(data, imgData) {
+                const label = data.label;
+                const confidence = data.confidence;
+                const info = data.disease_info || {};
+                const isHealthy = (info.status || label).toLowerCase().includes('healthy');
+
+                currentContext = {
+                    label: data.label,
+                    raw_label: data.raw_label,
+                    confidence: data.confidence,
+                    disease_info: info
+                };
+                chatHistory = [];
+                chatMessages.innerHTML = `<div class="chat-msg chat-assistant"><div class="chat-bubble">Detected <strong>${escapeHtml(label)}</strong>. Ask me about symptoms, causes, management, prevention, or confidence.</div></div>`;
+
+                resultImg.src = imgData || data.image_data || '';
+                resultLabel.textContent = label;
+                resultConfidenceText.textContent = confidence;
+                resultConfidenceBar.style.width = parseFloat(confidence) + '%';
+                healthBadge.className = 'badge px-3 py-2 fs-6 ' + (isHealthy ? 'bg-success' : 'bg-danger');
+                healthBadge.innerHTML = isHealthy
+                    ? '<i class="fa-solid fa-circle-check"></i> Healthy'
+                    : '<i class="fa-solid fa-triangle-exclamation"></i> Diseased';
+
+                renderList(symptomsList, info.symptoms);
+                renderList(causesList, info.causes);
+                renderList(managementList, info.management);
+                genaiAdvice.textContent = data.genai_advice || 'No advice available.';
+                disclaimerText.textContent = data.disclaimer || 'Decision-support tool only. Confirm predictions and AI-generated advice with an agricultural expert when necessary.';
+                setAdviceSource(data.advice_source, data.llm_status);
+                if (data.llm_status) {
+                    const status = data.llm_status;
+                    llmStatusBadge.textContent = status.configured ? `LLM: ${status.provider}` : 'Fallback Mode';
+                    llmStatusBadge.className = 'badge border small ' + (status.configured ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary');
+                }
+
+                resultCard.classList.remove('d-none');
+                resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                addToHistory(label, confidence, resultImg.src);
+            }
+
+            function loadHistory() {
+                const history = JSON.parse(localStorage.getItem('bioshield_history') || '[]');
+                historyList.querySelectorAll('.history-item').forEach(el => el.remove());
+                const isEmpty = history.length === 0;
+                historyEmpty.classList.toggle('d-none', !isEmpty);
+                history.forEach(item => renderHistoryItem(item.label, item.confidence, item.image, item.timestamp));
+            }
+
+            function addToHistory(label, confidence, image) {
+                const history = JSON.parse(localStorage.getItem('bioshield_history') || '[]');
+                const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                history.unshift({ label, confidence, image, timestamp });
+                if (history.length > 15) history.length = 15;
+                localStorage.setItem('bioshield_history', JSON.stringify(history));
+                loadHistory();
+            }
+
+            function renderHistoryItem(label, confidence, imgData, time) {
+                const isHealthy = label.toLowerCase().includes('healthy');
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <img src="${imgData}" class="history-thumb" alt="Leaf">
+                    <div class="history-details">
+                        <p class="history-title">${escapeHtml(label)}</p>
+                        <p class="history-meta">
+                            <span class="${isHealthy ? 'text-success' : 'text-danger'}">${escapeHtml(confidence)}</span>
+                            &bull; ${escapeHtml(time)}
+                        </p>
+                    </div>`;
+                historyList.appendChild(div);
+            }
+
+            clearHistoryBtn.addEventListener('click', () => {
+                localStorage.removeItem('bioshield_history');
+                loadHistory();
+            });
+
+            dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+            dropZone.addEventListener('dragleave', e => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+            dropZone.addEventListener('drop', e => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                if (e.dataTransfer.files.length) handleFileUpload(e.dataTransfer.files[0]);
+            });
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files.length) handleFileUpload(fileInput.files[0]);
+            });
+
+            function handleFileUpload(file) {
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onloadend = async () => {
+                    const formData = new FormData();
+                    formData.append('image', file);
+                    const data = await apiFetch('/api/predict', { method: 'POST', body: formData });
+                    if (data) displayResult(data, reader.result);
+                };
+                reader.readAsDataURL(file);
+            }
+
+            async function fetchSampleImages() {
+                galleryLoader.classList.remove('d-none');
+                gallery.innerHTML = '';
+                try {
+                    const res = await fetch('/api/sample_images');
+                    const samples = await res.json();
+                    galleryLoader.classList.add('d-none');
+                    if (!samples.length) {
+                        gallery.innerHTML = '<p class="text-muted small text-center w-100 py-3">Could not load samples. Check the PlantVillage val/ directory path.</p>';
+                        return;
+                    }
+                    const fragment = document.createDocumentFragment();
+                    samples.forEach(sample => {
+                        const card = document.createElement('div');
+                        card.className = 'gallery-card';
+                        card.dataset.class = sample.class;
+                        card.dataset.filename = sample.filename;
+                        card.innerHTML = `
+                            <div class="gallery-img-container">
+                                <img src="${sample.image_data}" alt="Sample Leaf" loading="lazy">
+                            </div>
+                            <div class="gallery-info" title="${escapeHtml(sample.human_label)}">${escapeHtml(sample.human_label)}</div>`;
+                        fragment.appendChild(card);
+                    });
+                    gallery.appendChild(fragment);
+                } catch (err) {
+                    galleryLoader.classList.add('d-none');
+                    console.error(err);
+                    gallery.innerHTML = '<p class="text-muted small text-center w-100 py-3">Failed to load validation dataset sample images.</p>';
+                }
+            }
+
+            gallery.addEventListener('click', async (e) => {
+                const card = e.target.closest('.gallery-card');
+                if (!card) return;
+                const data = await apiFetch('/api/predict_sample', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ class: card.dataset.class, filename: card.dataset.filename })
+                });
+                if (data) displayResult(data, data.image_data);
+            });
+
+            refreshGalleryBtn.addEventListener('click', fetchSampleImages);
+
+            function appendChat(role, text) {
+                const wrap = document.createElement('div');
+                wrap.className = `chat-msg chat-${role}`;
+                const bubble = document.createElement('div');
+                bubble.className = 'chat-bubble';
+                bubble.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
+                wrap.appendChild(bubble);
+                chatMessages.appendChild(wrap);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            async function sendChat() {
+                const message = chatInput.value.trim();
+                if (!message) return;
+                if (!currentContext) {
+                    appendChat('assistant', 'Please run a leaf diagnosis first so I can answer using the detected disease context.');
+                    return;
+                }
+                appendChat('user', message);
+                chatInput.value = '';
+                chatSend.disabled = true;
+                try {
+                    const res = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message, history: chatHistory, context: currentContext })
+                    });
+                    const data = await res.json();
+                    if (data.error) throw new Error(data.error);
+                    const reply = data.reply || 'No response.';
+                    appendChat('assistant', reply);
+                    chatHistory.push({ role: 'user', content: message });
+                    chatHistory.push({ role: 'assistant', content: reply });
+                    if (data.llm_status) {
+                        const status = data.llm_status;
+                        llmStatusBadge.textContent = status.configured ? `LLM: ${status.provider}` : 'Fallback Mode';
+                        llmStatusBadge.className = 'badge border small ' + (status.configured ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary');
+                    }
+                } catch (err) {
+                    appendChat('assistant', 'Error: ' + err.message);
+                } finally {
+                    chatSend.disabled = false;
+                    chatInput.focus();
+                }
+            }
+
+            chatSend.addEventListener('click', sendChat);
+            chatInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
+            });
+
+            loadHistory();
+            fetchSampleImages();
+            refreshLlmStatus();
+        });
+    </script>
+</body>
+
+</html>

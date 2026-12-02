@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+evaluation/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

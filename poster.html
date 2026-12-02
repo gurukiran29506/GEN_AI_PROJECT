@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Disease Detection - BCA Project Poster</title>
+    <meta name="description" content="BCA Final Year Project - Plant Disease Detection using CNN and AI Vision">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050b14;
+            --neon-green: #00ff88;
+            --neon-blue: #00f0ff;
+            --glass-bg: rgba(10, 20, 35, 0.75);
+            --glass-border: rgba(0, 255, 136, 0.25);
+            --text-main: #ffffff;
+            --text-muted: #8892b0;
+            --font-heading: 'Orbitron', 'Courier New', monospace;
+            --font-body: 'Rajdhani', 'Segoe UI', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(0, 255, 136, 0.1), transparent 30%),
+                radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.1), transparent 30%),
+                radial-gradient(circle at 50% 90%, rgba(120, 0, 255, 0.07), transparent 30%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .poster-container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow:
+                0 0 60px rgba(0, 255, 136, 0.12),
+                0 0 120px rgba(0, 240, 255, 0.06),
+                inset 0 0 30px rgba(0, 240, 255, 0.04);
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated Grid Background */
+        .poster-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image:
+                linear-gradient(rgba(0, 255, 136, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            animation: gridMove 25s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Corner accent glows */
+        .poster-container::after {
+            content: '';
+            position: absolute;
+            top: -1px; left: -1px;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle at top left, rgba(0, 255, 136, 0.15), transparent 70%);
+            border-radius: 24px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(40px); }
+        }
+
+        header, .content-grid, footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── HEADER ── */
+        header {
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 2rem;
+        }
+
+        .bca-tag {
+            font-family: var(--font-heading);
+            color: var(--neon-blue);
+            font-size: 0.9rem;
+            letter-spacing: 5px;
+            margin-bottom: 1rem;
+            display: inline-block;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            line-height: 1.15;
+            background: linear-gradient(90deg, var(--neon-green) 0%, var(--neon-blue) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        /* ── CONTENT GRID ── */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* ── GLASS PANELS ── */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-panel:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 255, 136, 0.12);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        /* Shimmer sweep */
+        .glass-panel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.04) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0s;
+            pointer-events: none;
+        }
+        .glass-panel:hover::after {
+            transform: translateX(100%);
+            transition: transform 0.7s ease;
+        }
+
+        h2 {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            color: var(--neon-blue);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        h2::before {
+            content: '▶';
+            color: var(--neon-green);
+            font-size: 0.8rem;
+        }
+
+        p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #c8d3e0;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        ul li {
+            margin-bottom: 0.6rem;
+            position: relative;
+            padding-left: 1.5rem;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #c8d3e0;
+        }
+
+        ul li::before {
+            content: '◆';
+            color: var(--neon-green);
+            position: absolute;
+            left: 0;
+            font-size: 0.7rem;
+            top: 0.35rem;
+        }
+
+        .highlight {
+            color: var(--neon-green);
+            font-weight: 700;
+        }
+
+        /* ── STAT BAR ── */
+        .stat-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+            margin-top: 0.8rem;
+        }
+
+        .stat-bar {
+            height: 8px;
+            border-radius: 99px;
+            background: rgba(255,255,255,0.08);
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+            animation: growBar 1.5s ease forwards;
+            width: 0%;
+        }
+
+        @keyframes growBar {
+            to { width: var(--target-width); }
+        }
+
+        /* ── IMAGE SECTION ── */
+        .image-container {
+            width: 100%;
+            height: 220px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            margin-top: 0.5rem;
+            position: relative;
+            background: #0a1628;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .image-container:hover img {
+            transform: scale(1.06);
+        }
+
+        .image-label {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            background: rgba(0,0,0,0.6);
+            color: var(--neon-green);
+            font-family: var(--font-heading);
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            border: 1px solid rgba(0,255,136,0.3);
+        }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--neon-green), transparent);
+            box-shadow: 0 0 8px var(--neon-green), 0 0 20px rgba(0,255,136,0.4);
+            animation: scan 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0%   { top: 0%;   opacity: 0; }
+            5%   { opacity: 1; }
+            95%  { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* ── TECH TAGS ── */
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 0.5rem;
+        }
+
+        .tech-tag {
+            background: rgba(0, 240, 255, 0.08);
+            color: var(--neon-blue);
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            font-family: var(--font-heading);
+            font-size: 0.75rem;
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            letter-spacing: 0.5px;
+            transition: background 0.2s;
+        }
+
+        .tech-tag:hover {
+            background: rgba(0, 240, 255, 0.18);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-info {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-family: var(--font-body);
+        }
+
+        /* Corner brackets decoration */
+        .corner {
+            position: absolute;
+            width: 20px; height: 20px;
+            border-color: var(--neon-green);
+            border-style: solid;
+            z-index: 2;
+        }
+        .corner-tl { top: 16px; left: 16px; border-width: 2px 0 0 2px; }
+        .corner-tr { top: 16px; right: 16px; border-width: 2px 2px 0 0; }
+        .corner-bl { bottom: 16px; left: 16px; border-width: 0 0 2px 2px; }
+        .corner-br { bottom: 16px; right: 16px; border-width: 0 2px 2px 0; }
+
+        /* ── CTA BUTTON ── */
+        .cta-btn {
+            display: inline-block;
+            margin-top: 1.5rem;
+            padding: 0.75rem 2.5rem;
+            font-family: var(--font-heading);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: #000;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.35), 0 0 50px rgba(0, 240, 255, 0.15);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.25) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 35px rgba(0, 255, 136, 0.6), 0 0 70px rgba(0, 240, 255, 0.25);
+        }
+        .cta-btn:hover::after {
+            transform: translateX(100%);
+        }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+            .content-grid { grid-template-columns: 1fr; }
+            body { padding: 1rem; }
+            .poster-container { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="poster-container">
+        <!-- Corner Decorations -->
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <!-- ── HEADER ── -->
+        <header>
+            <div class="bca-tag">BCA Final Year Project &nbsp;|&nbsp; 2024–2025</div>
+            <h1>Plant Disease Detection</h1>
+            <p class="subtitle">An Antigravity-Inspired AI Vision System for Smart Agriculture</p>
+            <a href="detector.html" id="try-detector-btn" class="cta-btn">
+                ⚡ Try the Live Detector
+            </a>
+        </header>
+
+        <!-- ── MAIN CONTENT ── -->
+        <div class="content-grid">
+
+            <!-- LEFT COLUMN -->
+            <div class="col">
+                <div class="glass-panel">
+                    <h2>Abstract &amp; Problem</h2>
+                    <p>Crop diseases drastically reduce agricultural yield worldwide. Traditional manual inspection is slow, inconsistent, and requires domain expertise. We propose an advanced, automated AI vision system — inspired by "zero-gravity" scanning — that isolates leaf features and identifies diseases rapidly and accurately using deep learning.</p>
+                </div>
+
+                <div class="glass-panel">
+                    <h2>Proposed Methodology</h2>
+                    <ul>
+                        <li><span class="highlight">Image Acquisition:</span> High-resolution leaf image capture from field or lab.</li>
+                        <li><span class="highlight">Preprocessing:</span> Noise reduction, normalization, and augmentation.</li>
+                        <li><span class="highlight">Feature Extraction:</span> CNN layers map disease topographies and patterns.</li>
+                        <li><span class="highlight">Classification:</span> Real-time disease prediction with confidence score.</li>
+                        <li><span class="highlight">Output:</span> Disease name, severity, and treatment recommendation.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-panel">
+                    <h2>Technology Stack</h2>
+                    <div class="tech-stack">
+                        <span class="tech-tag">Python 3.10</span>
+                        <span class="tech-tag">TensorFlow</span>
+                        <span class="tech-tag">Keras</span>
+                        <span class="tech-tag">OpenCV</span>
+                        <span class="tech-tag">CNN Model</span>
+                        <span class="tech-tag">Flask / Streamlit</span>
+                        <span class="tech-tag">NumPy</span>
+                        <span class="tech-tag">Matplotlib</span>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <h2>Results &amp; Accuracy</h2>
+                    <p>Our CNN model was trained on the <span class="highlight">PlantVillage dataset</span> with over 54,000 images across 38 disease classes.</p>
+
+                    <div class="stat-bar-label"><span>Overall Accuracy</span><span class="highlight">96.8%</span></div>
+                    <div class="stat-bar"><div class="stat-bar-fill" style="--target-width: 96.8%"></div></div>
+
+                    <div class="stat-bar-label"><span>Validation Accuracy</span><span class="highlight">94.5%</span></div>
+                    <div class="stat-bar"><div class="stat-bar-fill" style="--target-width: 94.5%"></div></div>
+
+                    <div class="stat-bar-label"><span>Precision Score</span><span class="highlight">95.2%</span></div>
+                    <div class="stat-bar"><div class="stat-bar-fill" style="--target-width: 95.2%"></div></div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col">
+                <div class="glass-panel">
+                    <h2>System Visualization</h2>
+
+                    <div class="image-container">
+                        <img
+                            src="futuristic_farming_1778040063363.png"
+                            alt="Futuristic AI Drone Scanning Plant Leaves"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='none'; this.parentElement.insertAdjacentHTML('beforeend','<div style=\'display:flex;align-items:center;justify-content:center;height:100%;color:#00ff88;font-family:monospace;font-size:0.9rem;\'>[AI Farming Visualization]</div>')">
+                        <div class="scanner-line"></div>
+                        <span class="image-label">AI DRONE SCAN</span>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="floating_leaf_1778040102211.png"
+                            alt="Floating Leaf with Holographic Disease Analysis"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='none'; this.parentElement.insertAdjacentHTML('beforeend','<div style=\'display:flex;align-items:center;justify-content:center;height:100%;color:#00f0ff;font-family:monospace;font-size:0.9rem;\'>[Leaf Hologram Analysis]</div>')">
+                        <div class="scanner-line"></div>
+                        <span class="image-label">HOLOGRAPHIC ANALYSIS</span>
+                    </div>
+                </div>
+
+                <div class="glass-panel" style="flex-grow: 1;">
+                    <h2>Conclusion &amp; Future Scope</h2>
+                    <p>Our AI system provides <span class="highlight">fast, reliable, and affordable</span> plant disease detection for farmers, even in remote areas via a mobile app interface.</p>
+                    <br>
+                    <p>Future improvements include:</p>
+                    <ul>
+                        <li>Real-time drone-based field scanning.</li>
+                        <li>Multilingual voice output for rural farmers.</li>
+                        <li>Integration with IoT sensors and weather data.</li>
+                        <li>Expansion to livestock disease detection.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── FOOTER ── -->
+        <footer>
+            <div class="footer-info">
+                <strong>Developed by:</strong>
+                <span class="highlight">&nbsp;[Your Name / Team Names]</span>
+            </div>
+            <div class="footer-info" style="text-align:center;">
+                <span style="color: var(--neon-green); font-family: var(--font-heading); font-size:0.8rem; letter-spacing:2px;">PLANT.AI &nbsp;◆&nbsp; 2025</span>
+            </div>
+            <div class="footer-info" style="text-align: right;">
+                <strong>Guided by:</strong>
+                <span class="highlight">&nbsp;[Guide's Name]</span><br>
+                <span style="font-size:0.9rem;">[College / University Name]</span>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

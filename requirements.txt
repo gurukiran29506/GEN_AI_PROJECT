@@ -1,0 +1,9 @@
+flask
+tensorflow
+numpy
+opencv-python
+scikit-learn
+matplotlib
+Pillow
+requests
+python-dotenv
